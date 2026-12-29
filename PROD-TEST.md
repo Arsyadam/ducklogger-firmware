@@ -28,5 +28,12 @@ Close Serial Monitor so COM13 is free.
 
 1. Connect step 2 → device **Online**.
 2. **Continue setup** for logger / RustDesk on `/devices/{id}/setup`.
+3. Logger: type on the **PC keyboard** (USB host), not the browser. Panel should show chunks within ~1–3s.
+
+## 5. If panel shows 0 chunks (ESP debug)
+
+1. On the same Wi‑Fi as the ESP, open **`http://<esp-lan-ip>/diag/keyboard`** — check `logged_chars` and `log_tail`.
+2. On the board (USB serial REPL): `open("cloud_push.err").read()` for failed `POST /logs` status codes.
+3. REPL smoke test: `from settings import Settings; from cloud_client import push_log; push_log(Settings(), "REPL-TEST", 99999)`.
 
 Prod API expects pairing code (401 without it). ESP uses verified HTTPS + `/certs/server-root-ca.der` to prod only.

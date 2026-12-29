@@ -40,6 +40,9 @@ class DuckLoggerAPI:
             if not self.pairing_mode:
                 if request.method in ("GET", "HEAD") and request.path in ("/", "/setup"):
                     return Response.redirect("https://ducklogger.apps.grok.bot")
+                # LAN debug after cloud pairing (keyboard UART vs cloud upload).
+                if request.method == "GET" and request.path == DIAG_KEYBOARD_PATH:
+                    return None
                 return {"detail": "Use the authenticated server panel after pairing."}, 403
             if request.path in PAIRING_LOCKED_PATHS:
                 return {"detail": "Complete setup first."}, 403

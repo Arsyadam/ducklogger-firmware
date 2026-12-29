@@ -23,7 +23,7 @@ class ModKeys:
             elif code == -0x08 or code == -0x80:  # left_ui or right_ui
                 self.win = True
 
-CLOUD_FLUSH_CHARS = 12
+CLOUD_FLUSH_CHARS = 8
 
 
 class Log:
