@@ -37,7 +37,7 @@ from mapper import HIDEncoder, mod_map
 from duckyscript import DuckyScript
 from queue import Queue
 from cloud_client import cloud_enabled, cloud_loop
-import captive_dns
+import captive_portal
 import keyboard_stats
 import network
 import wifi_radio
@@ -53,7 +53,7 @@ async def main():
     script_execution = api.script_execution
     asyncio.create_task(api.start_server())
     if radio_mode == "ap":
-        asyncio.create_task(captive_dns.run(radio_ip))
+        captive_portal.ensure_captive_dns(radio_ip, asyncio.create_task)
     elif cloud_enabled():
         log.cloud_queue = Queue()
         asyncio.create_task(cloud_loop(log, scripts, script_execution))
@@ -69,7 +69,8 @@ async def main():
         if pairing_mode and radio_mode == "ap":
             if time.ticks_diff(now, last_ap_check) >= ap_check_ms:
                 if not wifi_radio.ap_is_healthy():
-                    wifi_radio.ensure_pairing_ap()
+                    radio_ip = wifi_radio.ensure_pairing_ap()
+                    captive_portal.ensure_captive_dns(radio_ip, asyncio.create_task)
                 last_ap_check = now
         if use_cloud:
             if time.ticks_diff(now, last_cloud_flush) >= cloud_periodic_ms:

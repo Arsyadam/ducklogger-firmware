@@ -53,9 +53,8 @@ def ensure_pairing_ap() -> str:
 
     from access_point import AccessPoint
 
-    settings = Settings()
-    ap_ssid = settings.ssid if settings.mode == "ap" and settings.ssid else AP_DEFAULT_SSID
-    ap = AccessPoint(ssid=ap_ssid, password=AP_DEFAULT_PASS)
+    # Pairing hotspot is always open duckLogger — do not reuse saved STA SSID.
+    ap = AccessPoint(ssid=AP_DEFAULT_SSID, password=AP_DEFAULT_PASS)
     return ap.start()
 
 
@@ -74,8 +73,7 @@ def start() -> tuple[str, str]:
         print("STA connection failed, falling back to pairing AP")
 
     from access_point import AccessPoint
-    ap_ssid = settings.ssid if settings.mode == "ap" and settings.ssid else AP_DEFAULT_SSID
-    ap_pass = AP_DEFAULT_PASS  # Setup AP is open; STA credentials stay in settings.
-    ap = AccessPoint(ssid=ap_ssid, password=ap_pass)
+
+    ap = AccessPoint(ssid=AP_DEFAULT_SSID, password=AP_DEFAULT_PASS)
     ip = ap.start()
     return "ap", ip

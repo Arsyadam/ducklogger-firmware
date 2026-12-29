@@ -61,6 +61,15 @@ class CaptiveApiDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.status_code, 302)
         self.assertNotEqual(res.status_code, 204)
 
+    async def test_root_redirects_to_setup(self):
+        res = await self._get("/")
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.headers.get("Location"), SETUP)
+
+    async def test_windows_redirect_probe(self):
+        res = await self._get("/redirect")
+        self.assertEqual(res.status_code, 302)
+
     async def test_setup_returns_html(self):
         res = await self._get("/setup")
         self.assertEqual(res.status_code, 200)
