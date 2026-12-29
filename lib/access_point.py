@@ -39,6 +39,10 @@ class AccessPoint:
             self.ap.ifconfig(("192.168.4.1", "255.255.255.0", "192.168.4.1", "192.168.4.1"))
             ip = self.ap.ifconfig()[0]
 
+        from dhcp_dns import advertise_ap_dns
+
+        advertise_ap_dns(ip)
+
         print("AP started")
         print("SSID:", self.ssid)
         print("Mode:", "OPEN" if not self.password else "WPA2")

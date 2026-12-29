@@ -57,7 +57,8 @@ class DuckLoggerAPI:
         @self.app.route("/")
         async def index(request):
             if self.pairing_mode:
-                return send_file("setup.html", content_type="text/html")
+                # OS captive checks expect a redirect, not a 200 "Success" body.
+                return Response.redirect(self.setup_url)
             return send_file(
                 "index.html.gz",
                 content_type="text/html",

@@ -6,12 +6,16 @@ from microdot import Response
 CAPTIVE_REDIRECT_PATHS = frozenset(
     {
         "/generate_204",
+        "/gen_204",
         "/hotspot-detect.html",
         "/library/test/success.html",
         "/ncsi.txt",
         "/connecttest.txt",
+        "/redirect",
         "/success.txt",
         "/canonical.html",
+        "/mobile/status.php",
+        "/check_network_status.txt",
     }
 )
 
