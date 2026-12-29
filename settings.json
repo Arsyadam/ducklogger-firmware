@@ -1,0 +1,9 @@
+{
+  "ssid": "",
+  "password": "",
+  "mode": "ap",
+  "device_id": "",
+  "device_secret": "",
+  "api_base": "",
+  "poll_ms": 3000
+}

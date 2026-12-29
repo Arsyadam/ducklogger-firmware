@@ -1,0 +1,6 @@
+settings.prod.json
+settings.virtual.json
+settings.qa-*.json
+__pycache__/
+*.pyc
+index.html.gz
