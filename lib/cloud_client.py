@@ -62,11 +62,47 @@ def send_heartbeat(settings, uptime_s):
     return status == 204
 
 
+def _log_push_fail(status, detail, chunk):
+    try:
+        preview = (chunk or "")[:48]
+        with open("cloud_push.err", "a") as handle:
+            handle.write("st={} {!r} chunk={!r}\n".format(status, detail, preview))
+    except OSError:
+        pass
+
+
+def _load_seq():
+    try:
+        with open("cloud_seq.txt") as handle:
+            value = int(handle.read().strip())
+            return value if value > 0 else 1
+    except (OSError, ValueError):
+        return 1
+
+
+def _save_seq(seq):
+    try:
+        with open("cloud_seq.txt", "w") as handle:
+            handle.write(str(seq))
+    except OSError:
+        pass
+
+
 def push_log(settings, text, seq):
     url = "{}/v1/devices/{}/logs".format(settings.api_base, settings.device_id)
-    status, _ = _request("POST", url, settings, {"seq": seq, "text": text})
+    try:
+        status, body = _request("POST", url, settings, {"seq": seq, "text": text})
+    except Exception as exc:
+        _log_push_fail("exc", str(exc), text)
+        raise
     _unpair_if_revoked(status)
-    return status in (200, 202)
+    if status in (200, 202):
+        return True
+    # Older panels returned 409 on duplicate seq after re-pair; treat as uploaded.
+    if status == 409:
+        return True
+    _log_push_fail(status, body, text)
+    return False
 
 
 def poll_command(settings):
@@ -98,7 +134,7 @@ async def cloud_loop(log, scripts, script_execution):
     if not settings.cloud_enabled():
         return
 
-    seq = 1
+    seq = _load_seq()
     last_heartbeat = 0
     backoff_ms = 1000
     started = time.ticks_ms()
@@ -113,10 +149,18 @@ async def cloud_loop(log, scripts, script_execution):
 
             if log.cloud_queue is not None and not log.cloud_queue.is_empty():
                 chunk = log.cloud_queue.dequeue()
-                if push_log(settings, chunk, seq):
-                    seq += 1
-                else:
+                try:
+                    if push_log(settings, chunk, seq):
+                        seq += 1
+                        _save_seq(seq)
+                    else:
+                        log.cloud_queue.enqueue(chunk)
+                        await asyncio.sleep_ms(backoff_ms)
+                        backoff_ms = min(backoff_ms * 2, 60_000)
+                        continue
+                except Exception as exc:
                     log.cloud_queue.enqueue(chunk)
+                    _log_push_fail("loop", str(exc), chunk)
                     await asyncio.sleep_ms(backoff_ms)
                     backoff_ms = min(backoff_ms * 2, 60_000)
                     continue
