@@ -1,4 +1,5 @@
 from mapper import HIDEncoder
+from inject_keys import after_injected_keys
 import asyncio
 
 encoder = HIDEncoder()
@@ -8,9 +9,11 @@ def get_command_value(line: str):
 
 
 class DuckyScript:
-    def __init__(self, script: str, kbd) -> None:
+    def __init__(self, script: str, kbd, key_lock=None, log=None) -> None:
         self.script = script
         self.kbd = kbd
+        self.key_lock = key_lock
+        self.log = log
     async def send_string(self, string, line_idx: int):
         for char in string:
             try:
@@ -52,6 +55,7 @@ class DuckyScript:
             self.kbd.send_keys(key_codes)
             await asyncio.sleep_ms(20)
             self.kbd.send_keys([])
+            after_injected_keys(self.key_lock, self.log, key_codes)
     async def inject(self):
         for idx, line in enumerate(self.script.strip().splitlines()):
             await self.execute_line(line, idx)

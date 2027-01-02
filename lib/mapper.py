@@ -119,6 +119,7 @@ class HIDEncoder:
     def __init__(self) -> None:
         self.common_map = invert_map(common_map)
         self.common_map["SPACE"] = 44 # for when remote kbd sends SPACE instead of " "
+        self.common_map["CAPSLOCK"] = self.common_map["CAPS"]
         self.base_map = invert_map(base_map)
         self.shift_map = invert_map(shift_map)
         self.mod_map = invert_map(mod_map)
