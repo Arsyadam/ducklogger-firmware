@@ -24,6 +24,10 @@ class KeyboardLED:
         self.caps_lock = not self.caps_lock
         return self.frame
 
+    def flip_caps_lock_state_only(self) -> None:
+        """Track caps state when CAPS is injected (no UART LED frame)."""
+        self.caps_lock = not self.caps_lock
+
     def toggle_scrolllock(self) -> bytearray:
         # Bit 2 = Scroll Lock
         self.xor_seventh(0x04) 

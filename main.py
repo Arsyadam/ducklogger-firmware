@@ -35,6 +35,7 @@ kbd = Keyboard()
 from api import DuckLoggerAPI
 from mapper import HIDEncoder, mod_map
 from duckyscript import DuckyScript
+from inject_keys import after_injected_keys
 from queue import Queue
 from cloud_client import cloud_enabled, cloud_loop
 import captive_portal
@@ -81,7 +82,7 @@ async def main():
             last_activity = now
 
         if not scripts.is_empty():
-            ducky_script = DuckyScript(scripts.dequeue(), kbd)
+            ducky_script = DuckyScript(scripts.dequeue(), kbd, key_lock=led, log=log)
             try:
                 await ducky_script.inject()
                 script_execution.enqueue("Success")
@@ -94,6 +95,7 @@ async def main():
             kbd.send_keys(key_codes) # press 
             await asyncio.sleep_ms(20)
             kbd.send_keys([]) # release
+            after_injected_keys(led, log, key_codes)
             continue
 
         if not uart.any():

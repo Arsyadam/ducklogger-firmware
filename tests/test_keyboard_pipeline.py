@@ -11,6 +11,9 @@ sys.path.insert(0, str(ROOT / "lib"))
 class FakeCaps:
     caps_lock = False
 
+    def flip_caps_lock_state_only(self):
+        self.caps_lock = not self.caps_lock
+
 
 class KeyboardPipelineTests(unittest.TestCase):
     def test_frame_to_log_letter(self):
@@ -37,6 +40,29 @@ class KeyboardPipelineTests(unittest.TestCase):
         f = _pack_keyboard_hid(bytes([0, 0, 4, 0, 0, 0, 0, 0]))
         self.assertEqual(f[2], 0x01)
         self.assertEqual(f[5], 4)
+
+    def test_caps_lock_xor_letter_case(self):
+        from logger import Log
+
+        led = FakeCaps()
+        log = Log(1000, led)
+        self.assertEqual(log.add([], {4}), "a")
+        log.last_state.clear()
+        led.caps_lock = True
+        self.assertEqual(log.add([], {4}), "A")
+
+    def test_injected_caps_syncs_lock_state(self):
+        from inject_keys import CAPS_HID, after_injected_keys
+        from logger import Log
+
+        led = FakeCaps()
+        log = Log(1000, led)
+        after_injected_keys(led, log, {CAPS_HID})
+        self.assertTrue(led.caps_lock)
+        self.assertEqual(log.add([], {4}), "A")
+        after_injected_keys(led, log, {CAPS_HID})
+        self.assertFalse(led.caps_lock)
+        self.assertEqual(log.add([], {4}), "a")
 
 
 if __name__ == "__main__":
